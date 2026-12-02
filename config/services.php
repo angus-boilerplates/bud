@@ -28,6 +28,12 @@ return [
         'region' => env('AWS_DEFAULT_REGION', 'us-east-1'),
     ],
 
+    'mailjet' => [
+        'key' => env('MAILJET_APIKEY'),
+        'secret' => env('MAILJET_APISECRET'),
+        'sandbox' => filter_var(env('MAILJET_SANDBOX', false), FILTER_VALIDATE_BOOLEAN),
+    ],
+
     'turnstile' => [
         'enabled' => (bool) env('TURNSTILE_ENABLED', true),
         'key' => env('TURNSTILE_SITE_KEY'),
