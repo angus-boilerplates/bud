@@ -29,6 +29,7 @@ return [
     ],
 
     'turnstile' => [
+        'enabled' => (bool) env('TURNSTILE_ENABLED', true),
         'key' => env('TURNSTILE_SITE_KEY'),
         'secret' => env('TURNSTILE_SECRET_KEY'),
     ],

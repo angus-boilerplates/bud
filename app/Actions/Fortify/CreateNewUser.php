@@ -23,7 +23,7 @@ class CreateNewUser implements CreatesNewUsers
         Validator::make($input, [
             ...$this->profileRules(),
             'password' => $this->passwordRules(),
-            'cf-turnstile-response' => ['required', 'string', new Turnstile],
+            ...$this->turnstileRules(),
         ], [
             'cf-turnstile-response.required' => __('Please complete the security check.'),
         ])->validate();
@@ -33,5 +33,21 @@ class CreateNewUser implements CreatesNewUsers
             'email' => $input['email'],
             'password' => $input['password'],
         ]);
+    }
+
+    /**
+     * Get the Turnstile validation rules, if Turnstile is enabled.
+     *
+     * @return array<string, array<int, mixed>>
+     */
+    protected function turnstileRules(): array
+    {
+        if (! config('services.turnstile.enabled')) {
+            return [];
+        }
+
+        return [
+            'cf-turnstile-response' => ['required', 'string', new Turnstile],
+        ];
     }
 }

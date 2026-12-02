@@ -61,3 +61,23 @@ test('users cannot register when turnstile verification fails', function () {
 
     $this->assertGuest();
 });
+
+test('users can register without turnstile when it is disabled', function () {
+    config(['services.turnstile.enabled' => false]);
+
+    $this->get(route('register'))
+        ->assertOk()
+        ->assertDontSee('cf-turnstile', false);
+
+    $response = $this->post(route('register.store'), [
+        'name' => 'John Doe',
+        'email' => 'test@example.com',
+        'password' => 'password',
+        'password_confirmation' => 'password',
+    ]);
+
+    $response->assertSessionHasNoErrors()
+        ->assertRedirect(route('dashboard', absolute: false));
+
+    $this->assertAuthenticated();
+});
