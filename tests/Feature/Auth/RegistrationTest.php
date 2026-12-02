@@ -1,6 +1,7 @@
 <?php
 
 use Laravel\Fortify\Features;
+use RyanChandler\LaravelCloudflareTurnstile\Facades\Turnstile;
 
 beforeEach(function () {
     $this->skipUnlessFortifyHas(Features::registration());
@@ -9,10 +10,30 @@ beforeEach(function () {
 test('registration screen can be rendered', function () {
     $response = $this->get(route('register'));
 
-    $response->assertOk();
+    $response->assertOk()
+        ->assertSee('cf-turnstile', false);
 });
 
 test('new users can register', function () {
+    Turnstile::fake();
+
+    $response = $this->post(route('register.store'), [
+        'name' => 'John Doe',
+        'email' => 'test@example.com',
+        'password' => 'password',
+        'password_confirmation' => 'password',
+        'cf-turnstile-response' => Turnstile::dummy(),
+    ]);
+
+    $response->assertSessionHasNoErrors()
+        ->assertRedirect(route('dashboard', absolute: false));
+
+    $this->assertAuthenticated();
+});
+
+test('users cannot register without completing turnstile', function () {
+    Turnstile::fake();
+
     $response = $this->post(route('register.store'), [
         'name' => 'John Doe',
         'email' => 'test@example.com',
@@ -20,8 +41,23 @@ test('new users can register', function () {
         'password_confirmation' => 'password',
     ]);
 
-    $response->assertSessionHasNoErrors()
-        ->assertRedirect(route('dashboard', absolute: false));
+    $response->assertSessionHasErrors('cf-turnstile-response');
 
-    $this->assertAuthenticated();
+    $this->assertGuest();
+});
+
+test('users cannot register when turnstile verification fails', function () {
+    Turnstile::fake()->fail();
+
+    $response = $this->post(route('register.store'), [
+        'name' => 'John Doe',
+        'email' => 'test@example.com',
+        'password' => 'password',
+        'password_confirmation' => 'password',
+        'cf-turnstile-response' => Turnstile::dummy(),
+    ]);
+
+    $response->assertSessionHasErrors('cf-turnstile-response');
+
+    $this->assertGuest();
 });
