@@ -57,6 +57,15 @@
                 viewable
             />
 
+            <!-- Turnstile -->
+            @if (config('services.turnstile.enabled'))
+                <div>
+                    <x-turnstile.scripts />
+                    <x-turnstile data-theme="auto" data-size="flexible" data-action="register" />
+                    <flux:error name="cf-turnstile-response" />
+                </div>
+            @endif
+
             <div class="flex items-center justify-end">
                 <flux:button type="submit" variant="primary" class="w-full" data-test="register-user-button">
                     {{ __('Create account') }}

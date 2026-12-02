@@ -7,6 +7,7 @@ use App\Concerns\ProfileValidationRules;
 use App\Models\User;
 use Illuminate\Support\Facades\Validator;
 use Laravel\Fortify\Contracts\CreatesNewUsers;
+use RyanChandler\LaravelCloudflareTurnstile\Rules\Turnstile;
 
 class CreateNewUser implements CreatesNewUsers
 {
@@ -22,6 +23,9 @@ class CreateNewUser implements CreatesNewUsers
         Validator::make($input, [
             ...$this->profileRules(),
             'password' => $this->passwordRules(),
+            ...$this->turnstileRules(),
+        ], [
+            'cf-turnstile-response.required' => __('Please complete the security check.'),
         ])->validate();
 
         return User::create([
@@ -29,5 +33,21 @@ class CreateNewUser implements CreatesNewUsers
             'email' => $input['email'],
             'password' => $input['password'],
         ]);
+    }
+
+    /**
+     * Get the Turnstile validation rules, if Turnstile is enabled.
+     *
+     * @return array<string, array<int, mixed>>
+     */
+    protected function turnstileRules(): array
+    {
+        if (! config('services.turnstile.enabled')) {
+            return [];
+        }
+
+        return [
+            'cf-turnstile-response' => ['required', 'string', new Turnstile],
+        ];
     }
 }
