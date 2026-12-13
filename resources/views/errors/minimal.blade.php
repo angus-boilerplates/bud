@@ -4,7 +4,7 @@
         <div class="mx-auto flex w-full max-w-7xl grow flex-col justify-center px-6 lg:px-8">
             <div class="flex shrink-0 justify-center">
                 <a href="/" class="inline-flex">
-                    <span class="sr-only">Bud</span>
+                    <span class="sr-only">{{ config('app.name') }}</span>
                     <x-public.mark class="h-20 w-auto"/>
                 </a>
             </div>
